@@ -36,6 +36,7 @@ from meow.utils.datetime import (
     format_datetime_range_doi,
 )
 from meow.utils.serialization import json_decode
+from meow.models.local.event.final_proceedings.extract_initials import resolve_initials_style
 from meow.models.local.event.final_proceedings.event_factory import event_person_factory
 
 
@@ -151,8 +152,10 @@ async def generate_conference_hep_task(
 
     editors_dict_list = json_decode(settings.get("editorial_json", "{}"))
 
+    initials_style: str = resolve_initials_style(settings.get("initials_style"))
+
     editors: list[PersonData] = [
-        event_person_factory(person) for person in editors_dict_list
+        event_person_factory(person, initials_style) for person in editors_dict_list
     ]
 
     conference_hep = {
@@ -180,7 +183,7 @@ async def generate_conference_hep_task(
                 "full_name": f"{editor.last}, {editor.first}",
                 "inspire_roles": ["editor"],
                 "raw_affiliations": [
-                    {"value": affiliation} for affiliation in editor.affiliations
+                    {"value": affiliation} for affiliation in sorted(editor.affiliations)
                 ],
             }
             for editor in editors
@@ -229,8 +232,10 @@ async def generate_conference_doi_task(
 
     editors_dict_list = json_decode(settings.get("editorial_json", "{}"))
 
+    initials_style: str = resolve_initials_style(settings.get("initials_style"))
+
     editors: list[PersonData] = [
-        event_person_factory(person) for person in editors_dict_list
+        event_person_factory(person, initials_style) for person in editors_dict_list
     ]
 
     relatedIdentifiers = []
@@ -268,7 +273,7 @@ async def generate_conference_doi_task(
                 "name": f"{editor.last}, {editor.first}",
                 "nameType": "Personal",
                 "affiliation": [
-                    {"name": affiliation} for affiliation in editor.affiliations
+                    {"name": affiliation} for affiliation in sorted(editor.affiliations)
                 ],
                 "nameIdentifiers": [
                     {
@@ -289,7 +294,7 @@ async def generate_conference_doi_task(
                 "name": f"{editor.last}, {editor.first}",
                 "nameType": "Personal",
                 "affiliation": [
-                    {"name": affiliation} for affiliation in editor.affiliations
+                    {"name": affiliation} for affiliation in sorted(editor.affiliations)
                 ],
                 "contributorType": "Editor",
                 "nameIdentifiers": [

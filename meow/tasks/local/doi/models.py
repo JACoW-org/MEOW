@@ -39,7 +39,7 @@ class EditorDOI:
     affiliations: set[str] = field(default_factory=set)
 
     def format(self):
-        affiliations = ", ".join(self.affiliations)
+        affiliations = ", ".join(sorted(self.affiliations))
         return f"{self.first_name} {self.last_name} ({affiliations})"
 
     def as_dict(self) -> dict:
@@ -158,7 +158,7 @@ class ContributionDOI:
                 {
                     "full_name": f"{author.last_name}, {author.first_name}",
                     "raw_affiliations": [
-                        {"value": str(a)} for a in author.affiliations
+                        {"value": str(a)} for a in sorted(author.affiliations)
                     ],
                 }
                 for author in self.primary_authors
@@ -190,7 +190,7 @@ class ContributionDOI:
             dict(
                 name=f"{author.last_name}, {author.first_name}",
                 nameType="Personal",
-                affiliation=[dict(name=aff) for aff in author.affiliations],
+                affiliation=[dict(name=aff) for aff in sorted(author.affiliations)],
                 nameIdentifiers=[
                     dict(
                         nameIdentifier=author.id,
@@ -241,7 +241,7 @@ class ContributionDOI:
                 name=f"{editor.last_name}, {editor.first_name}",
                 nameType="Personal",
                 contributorType="Editor",
-                affiliation=[dict(name=aff) for aff in editor.affiliations],
+                affiliation=[dict(name=aff) for aff in sorted(editor.affiliations)],
                 nameIdentifiers=[
                     dict(
                         nameIdentifier=f"{index}",
