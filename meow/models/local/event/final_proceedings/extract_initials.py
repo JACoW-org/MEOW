@@ -65,7 +65,7 @@ def extract_initials(name: str, keep_compound_hyphen: bool = True, separator: st
 
         # Combine compound subpart initials with a hyphen or keep them flat
         if keep_compound_hyphen and len(part_initials) > 1:
-            all_initials.append("-".join(part_initials))
+            all_initials.append(f"{separator}-".join(part_initials))
         else:
             all_initials.extend(part_initials)
 
