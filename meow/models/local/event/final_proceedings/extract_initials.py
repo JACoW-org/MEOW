@@ -1,12 +1,28 @@
-import re
+INITIALS_STYLES = ("single", "multiple")
+DEFAULT_INITIALS_STYLE = "multiple"
+
+
+def resolve_initials_style(value: object) -> str:
+    """
+    Single place where the initials style is decided.
+
+    Returns "single" or "multiple". A missing, empty or unknown value
+    (for example when the setting is not sent by PURR) gives the default.
+    """
+    if isinstance(value, str):
+        style = value.strip().lower()
+        if style in INITIALS_STYLES:
+            return style
+    return DEFAULT_INITIALS_STYLE
+
 
 def extract_initials(name: str, keep_compound_hyphen: bool = True, separator: str = ".") -> str:
     """
     Extracts initials from a name string, taking into account:
       - Second names and patronyms (space-separated parts)
       - Compound names (hyphen-separated parts)
-      - Consonant digraphs/sounds (e.g., 'Ch', 'Ll', 'Sch', 'Th')
-    
+      - Consonant digraphs/sounds (e.g., 'Ch', 'Ll', 'Sch'), if any are defined
+
     Parameters:
       - name: The string containing the name(s).
       - keep_compound_hyphen: If True, preserves hyphens in compound initials (e.g., J.-L.).
@@ -15,12 +31,13 @@ def extract_initials(name: str, keep_compound_hyphen: bool = True, separator: st
     if not name or not isinstance(name, str):
         return ""
 
-    # Define common digraphs/consonant clusters that represent a single sound/letter unit
-    digraphs = {"ch", "ll", "sch", "th", "ph", "rh", "dz", "lj", "nj"}
+    # Digraphs/consonant clusters that count as one initial (lowercase).
+    # Empty on purpose: with e.g. "th", "Thomas" would become "Th." instead of "T.".
+    digraphs: set[str] = set()
 
     # Clean up extra whitespace
     name_clean = name.strip()
-    
+
     # Split by whitespace to process each distinct name block (first name, second name, patronym)
     name_parts = name_clean.split()
     all_initials = []
@@ -29,11 +46,11 @@ def extract_initials(name: str, keep_compound_hyphen: bool = True, separator: st
         # Handle compound names connected by hyphens (e.g., "Jean-Luc", "Mary-Ann")
         subparts = part.split("-")
         part_initials = []
-        
+
         for sub in subparts:
             sub_lower = sub.lower()
             matched_digraph = False
-            
+
             # Check if the subpart starts with a known digraph (sorted by length descending for safety)
             for dg in sorted(digraphs, key=len, reverse=True):
                 if sub_lower.startswith(dg):
@@ -41,11 +58,11 @@ def extract_initials(name: str, keep_compound_hyphen: bool = True, separator: st
                     part_initials.append(sub[:len(dg)].capitalize())
                     matched_digraph = True
                     break
-            
+
             # If no digraph matches, take the standard first letter
             if not matched_digraph and sub:
                 part_initials.append(sub[0].upper())
-        
+
         # Combine compound subpart initials with a hyphen or keep them flat
         if keep_compound_hyphen and len(part_initials) > 1:
             all_initials.append("-".join(part_initials))
