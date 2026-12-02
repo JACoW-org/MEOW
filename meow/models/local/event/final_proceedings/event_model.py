@@ -2,6 +2,10 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
 from meow.utils.slug import slugify
+from meow.models.local.event.final_proceedings.extract_initials import (
+    DEFAULT_INITIALS_STYLE,
+    extract_initials,
+)
 
 
 @dataclass(kw_only=True, slots=True)
@@ -13,6 +17,8 @@ class PersonData:
     last: str
     affiliations: set[str]
     email: str
+    # "multiple" (default) -> all initials (extract_initials); "single" -> first initial only.
+    initials_style: str = DEFAULT_INITIALS_STYLE
 
     @property
     def code(self) -> str:
@@ -24,7 +30,10 @@ class PersonData:
 
     @property
     def short(self) -> str:
-        return f"{f'{self.first[0]}.' if len(self.first) > 0 else ''} {self.last}"
+        if self.initials_style == "single":
+            return f"{f'{self.first[0]}.' if len(self.first) > 0 else ''} {self.last}"
+        # "multiple" (default): all the initials
+        return f"{extract_initials(self.first)} {self.last}"
 
     @property
     def long(self) -> str:
@@ -32,7 +41,7 @@ class PersonData:
 
     @property
     def affiliations_str(self) -> str:
-        affiliations_str = ", ".join(self.affiliations)
+        affiliations_str = ", ".join(sorted(self.affiliations))
         return affiliations_str
 
     def __eq__(self, other: "PersonData"):
@@ -42,8 +51,13 @@ class PersonData:
         return hash(("id", self.id))
 
     def as_dict(self) -> dict:
+        data = asdict(self)
+        # initials_style is configuration, not author data
+        data.pop("initials_style", None)
         return {
-            **asdict(self),
+            **data,
+            # a set has no stable order: sorted, so every run gives the same output
+            "affiliations": sorted(self.affiliations),
             "name": self.name,
             "short": self.short,
             "long": self.long,
