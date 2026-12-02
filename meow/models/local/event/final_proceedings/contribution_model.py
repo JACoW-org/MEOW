@@ -320,7 +320,7 @@ class ContributionData:
             authors_groups_dict[frozenset(author.affiliations)].append(author.short)
 
         authors_groups = [
-            AuthorsGroup(affiliations=list(affiliations), authors=authors)
+            AuthorsGroup(affiliations=sorted(affiliations), authors=authors)
             for affiliations, authors in authors_groups_dict.items()
         ]
 

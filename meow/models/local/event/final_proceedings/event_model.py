@@ -41,7 +41,7 @@ class PersonData:
 
     @property
     def affiliations_str(self) -> str:
-        affiliations_str = ", ".join(self.affiliations)
+        affiliations_str = ", ".join(sorted(self.affiliations))
         return affiliations_str
 
     def __eq__(self, other: "PersonData"):
@@ -56,6 +56,8 @@ class PersonData:
         data.pop("initials_style", None)
         return {
             **data,
+            # a set has no stable order: sorted, so every run gives the same output
+            "affiliations": sorted(self.affiliations),
             "name": self.name,
             "short": self.short,
             "long": self.long,

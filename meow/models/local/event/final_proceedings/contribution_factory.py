@@ -511,7 +511,7 @@ def contribution_institutes_factory(
     result: dict[str, AffiliationData] = {}
 
     for author in authors:
-        for name in author.affiliations if author else []:
+        for name in sorted(author.affiliations) if author else []:
             name = name.strip()
             if name:
                 institute_id = event_affiliation_factory({"name": name}).id

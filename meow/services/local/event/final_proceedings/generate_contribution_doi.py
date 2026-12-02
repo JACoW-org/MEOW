@@ -183,7 +183,7 @@ async def generate_conference_hep_task(
                 "full_name": f"{editor.last}, {editor.first}",
                 "inspire_roles": ["editor"],
                 "raw_affiliations": [
-                    {"value": affiliation} for affiliation in editor.affiliations
+                    {"value": affiliation} for affiliation in sorted(editor.affiliations)
                 ],
             }
             for editor in editors
@@ -273,7 +273,7 @@ async def generate_conference_doi_task(
                 "name": f"{editor.last}, {editor.first}",
                 "nameType": "Personal",
                 "affiliation": [
-                    {"name": affiliation} for affiliation in editor.affiliations
+                    {"name": affiliation} for affiliation in sorted(editor.affiliations)
                 ],
                 "nameIdentifiers": [
                     {
@@ -294,7 +294,7 @@ async def generate_conference_doi_task(
                 "name": f"{editor.last}, {editor.first}",
                 "nameType": "Personal",
                 "affiliation": [
-                    {"name": affiliation} for affiliation in editor.affiliations
+                    {"name": affiliation} for affiliation in sorted(editor.affiliations)
                 ],
                 "contributorType": "Editor",
                 "nameIdentifiers": [
