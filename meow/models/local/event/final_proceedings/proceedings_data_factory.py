@@ -5,6 +5,7 @@ from typing import Any
 from datetime import datetime
 
 from meow.models.local.event.final_proceedings.contribution_factory import contribution_data_factory
+from meow.models.local.event.final_proceedings.extract_initials import resolve_initials_style
 from meow.models.local.event.final_proceedings.event_factory import (material_data_factory,
                                                                      event_data_factory, event_person_factory)
 from meow.models.local.event.final_proceedings.proceedings_data_model import ProceedingsData
@@ -37,7 +38,7 @@ def proceedings_data_factory(event: Any, sessions: list, contributions: list,
     editors_dict_list = json_decode(settings.get(
         'editorial_json', '{}'))
 
-    initials_style: str = settings.get('initials_style', 'single')
+    initials_style: str = resolve_initials_style(settings.get('initials_style'))
 
     editors: list[PersonData] = [
         event_person_factory(person, initials_style)

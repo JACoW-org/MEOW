@@ -2,7 +2,10 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
 from meow.utils.slug import slugify
-from meow.models.local.event.final_proceedings.extract_initials import extract_initials
+from meow.models.local.event.final_proceedings.extract_initials import (
+    DEFAULT_INITIALS_STYLE,
+    extract_initials,
+)
 
 
 @dataclass(kw_only=True, slots=True)
@@ -14,9 +17,8 @@ class PersonData:
     last: str
     affiliations: set[str]
     email: str
-    # "single" (default) -> single first initial; "multiple" -> full initials (extract_initials).
-    # Anything else falls back to the "single" behavior.
-    initials_style: str = "multiple"
+    # "multiple" (default) -> all initials (extract_initials); "single" -> first initial only.
+    initials_style: str = DEFAULT_INITIALS_STYLE
 
     @property
     def code(self) -> str:
@@ -28,12 +30,11 @@ class PersonData:
 
     @property
     def short(self) -> str:
-        # "multiple": For IPAC'26 use full initials
-        if self.initials_style == "multiple":
-            return f"{extract_initials(self.first)} {self.last}"
-        # default ("single" or anything else): single first initial
-        return f"{f'{self.first[0]}.' if len(self.first) > 0 else ''} {self.last}"
-    
+        if self.initials_style == "single":
+            return f"{f'{self.first[0]}.' if len(self.first) > 0 else ''} {self.last}"
+        # "multiple" (default): all the initials
+        return f"{extract_initials(self.first)} {self.last}"
+
     @property
     def long(self) -> str:
         return f"{self.first} {self.last} ({self.affiliations_str})"

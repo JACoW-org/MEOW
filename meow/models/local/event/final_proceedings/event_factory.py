@@ -9,6 +9,7 @@ from meow.models.local.event.final_proceedings.event_model import (
     KeywordData,
     PersonData,
 )
+from meow.models.local.event.final_proceedings.extract_initials import DEFAULT_INITIALS_STYLE
 from meow.utils.slug import slugify
 from meow.utils.datetime import datedict_to_tz_datetime, datetime_localize
 
@@ -139,7 +140,7 @@ def _generate_affiliations(
     return set()
 
 
-def event_person_factory(person: dict, initials_style: str = "single") -> PersonData:
+def event_person_factory(person: dict, initials_style: str = DEFAULT_INITIALS_STYLE) -> PersonData:
     first = _normalize_name(person.get("first_name").strip())
     last = _normalize_name(person.get("last_name").strip())
     email = person.get("email").strip() if person.get("email") else ""

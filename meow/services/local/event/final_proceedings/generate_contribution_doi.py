@@ -36,6 +36,7 @@ from meow.utils.datetime import (
     format_datetime_range_doi,
 )
 from meow.utils.serialization import json_decode
+from meow.models.local.event.final_proceedings.extract_initials import resolve_initials_style
 from meow.models.local.event.final_proceedings.event_factory import event_person_factory
 
 
@@ -151,7 +152,7 @@ async def generate_conference_hep_task(
 
     editors_dict_list = json_decode(settings.get("editorial_json", "{}"))
 
-    initials_style: str = settings.get("initials_style", "single")
+    initials_style: str = resolve_initials_style(settings.get("initials_style"))
 
     editors: list[PersonData] = [
         event_person_factory(person, initials_style) for person in editors_dict_list
@@ -231,7 +232,7 @@ async def generate_conference_doi_task(
 
     editors_dict_list = json_decode(settings.get("editorial_json", "{}"))
 
-    initials_style: str = settings.get("initials_style", "single")
+    initials_style: str = resolve_initials_style(settings.get("initials_style"))
 
     editors: list[PersonData] = [
         event_person_factory(person, initials_style) for person in editors_dict_list

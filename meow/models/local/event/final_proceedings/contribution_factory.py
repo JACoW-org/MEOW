@@ -6,6 +6,7 @@ from meow.models.local.event.final_proceedings.track_factory import track_data_f
 
 from meow.models.local.event.final_proceedings.contribution_model import preprint_marking
 
+from meow.models.local.event.final_proceedings.extract_initials import DEFAULT_INITIALS_STYLE
 from meow.models.local.event.final_proceedings.event_factory import (
     event_affiliation_factory,
     event_person_factory,
@@ -72,7 +73,7 @@ def contribution_editable_factory(
 def contribution_data_factory(
     contribution: Any, editors: list[PersonData], event_timezone: str,
     preprint_marking_alias: str | None = None, preprint_request_alias: str | None = None,
-    initials_style: str = "single"
+    initials_style: str = DEFAULT_INITIALS_STYLE
 ) -> ContributionData:
     logger.info(f"contribution_code: {contribution.get('code')}")
 
