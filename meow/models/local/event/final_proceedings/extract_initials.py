@@ -44,30 +44,34 @@ def extract_initials(name: str, keep_compound_hyphen: bool = True, separator: st
 
     for part in name_parts:
         # Handle compound names connected by hyphens (e.g., "Jean-Luc", "Mary-Ann")
-        subparts = part.split("-")
-        part_initials = []
+        groups: list[list[str]] = []
 
-        for sub in subparts:
-            sub_lower = sub.lower()
-            matched_digraph = False
+        for sub in part.split("-"):
+            # Names already written as initials without spaces ("G.A.P.") give one initial per letter
+            initials = []
 
-            # Check if the subpart starts with a known digraph (sorted by length descending for safety)
-            for dg in sorted(digraphs, key=len, reverse=True):
-                if sub_lower.startswith(dg):
+            for piece in (p for p in sub.split(".") if p):
+                piece_lower = piece.lower()
+                # Check if the piece starts with a known digraph (longest first)
+                digraph = next(
+                    (dg for dg in sorted(digraphs, key=len, reverse=True) if piece_lower.startswith(dg)),
+                    None,
+                )
+                if digraph:
                     # Capitalize the digraph properly (e.g., "Ch" or "Ll")
-                    part_initials.append(sub[:len(dg)].capitalize())
-                    matched_digraph = True
-                    break
+                    initials.append(piece[:len(digraph)].capitalize())
+                else:
+                    # Standard first letter
+                    initials.append(piece[0].upper())
 
-            # If no digraph matches, take the standard first letter
-            if not matched_digraph and sub:
-                part_initials.append(sub[0].upper())
+            if initials:
+                groups.append(initials)
 
         # Combine compound subpart initials with a hyphen or keep them flat
-        if keep_compound_hyphen and len(part_initials) > 1:
-            all_initials.append(f"{separator}-".join(part_initials))
+        if keep_compound_hyphen and len(groups) > 1:
+            all_initials.append(f"{separator}-".join(separator.join(g) for g in groups))
         else:
-            all_initials.extend(part_initials)
+            all_initials.extend(i for g in groups for i in g)
 
     # Join with the chosen separator and append a trailing separator if needed
     joined = separator.join(all_initials)

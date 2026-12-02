@@ -28,6 +28,7 @@ NAMES = [
     ("Hsin-Pai", "Hsueh", "H.-P. Hsueh", "H. Hsueh"),
     ("A.", "Smith", "A. Smith", "A. Smith"),
     ("J.-L.", "Dupont", "J.-L. Dupont", "J. Dupont"),
+    ("G.A.P.", "Cirrone", "G.A.P. Cirrone", "G. Cirrone"),
 ]
 
 
