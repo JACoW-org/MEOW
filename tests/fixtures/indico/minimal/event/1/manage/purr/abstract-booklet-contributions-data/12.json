@@ -31,7 +31,7 @@
         {
           "id": "5",
           "email": "sara.gialli@example.org",
-          "first_name": "Sara",
+          "first_name": "Sara Ann",
           "last_name": "Gialli",
           "affiliation": "Test Laboratory A",
           "multiple_affiliations": []
@@ -41,7 +41,7 @@
         {
           "id": "5",
           "email": "sara.gialli@example.org",
-          "first_name": "Sara",
+          "first_name": "Sara Ann",
           "last_name": "Gialli",
           "affiliation": "Test Laboratory A",
           "multiple_affiliations": []
